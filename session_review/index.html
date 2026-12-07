@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10191d" />
+    <title>Session Review | Watcher Agent</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/utc.js" defer></script>
+    <script src="/live_refresh.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">W</span><div><p class="kicker">EXPERIMENT 3</p><h1>Session Review</h1></div></div>
+        <div class="header-note"><span class="live-dot"></span> Normalized CSV viewer <span class="separator">/</span> Local prototype</div>
+      </header>
+
+      <section class="selection-bar panel" aria-label="Select normalized run">
+        <label>Dataset<select id="dataset-select"><option value="">Loading datasets...</option></select></label>
+        <label>Participant<select id="participant-select" disabled><option value="">Choose participant</option></select></label>
+        <label>Scenario / run<select id="run-select" disabled><option value="">Choose run</option></select></label>
+        <label>Recording<select id="media-select" disabled><option value="">No recording found</option></select></label>
+        <button class="button quiet" id="refresh-catalog" type="button">Refresh</button>
+      </section>
+
+      <section class="index-panel panel" id="index-panel" aria-live="polite">
+        <div><p class="kicker">NORMALIZED EVENT INDEX</p><h2 id="index-title">Choose a normalized run</h2><p id="index-message">The selected normalized CSV is the only event source. Raw logs and PCAPs are not read by this prototype.</p></div>
+        <div class="index-actions"><span id="index-progress" class="index-progress"></span><button class="button primary" id="build-index" type="button" disabled>Build local index</button></div>
+      </section>
+
+      <section class="review-layout hidden" id="review-layout">
+        <section class="video-column">
+          <div class="video-panel panel">
+            <div class="panel-heading"><div><p class="kicker">VISUAL REFERENCE</p><h2 id="video-title">Recording</h2></div><span id="sync-badge" class="badge">Not synchronized</span></div>
+            <div class="video-frame"><video id="video" controls preload="metadata" playsinline></video><div id="video-empty" class="video-empty">Select a recording to begin playback.</div></div>
+            <div class="anchor-row" id="anchor-row">
+              <label for="anchor-input">Recording start time (UTC)</label>
+              <input id="anchor-input" type="text" placeholder="2025-07-22T14:00:00Z" autocomplete="off" />
+              <button class="button primary" id="confirm-anchor" type="button">Confirm sync</button>
+            </div>
+            <p class="anchor-help" id="anchor-help">The recording file timestamp is not treated as the session start. Enter a verified ISO-8601 UTC start time before correlating video time with normalized event timestamps.</p>
+            <div id="sync-message" class="sync-message">Video can play without an anchor; the event feed will remain unsynchronized.</div>
+          </div>
+          <div class="timeline-panel panel">
+            <div class="panel-heading"><div><p class="kicker">SESSION TIMELINE</p><h2>Normalized event density</h2></div><span id="timeline-label" class="muted">Confirm sync to enable</span></div>
+            <div class="density-wrap"><canvas id="density-canvas" aria-label="Event density across the recording"></canvas><input id="timeline-seek" type="range" min="0" max="1000" value="0" disabled aria-label="Seek within the recording" /></div>
+            <div class="timeline-labels"><span id="timeline-start">--:--</span><span id="playhead-label">Not synchronized</span><span id="timeline-end">--:--</span></div>
+          </div>
+          <section class="commands-panel panel" aria-labelledby="terminal-commands-heading">
+            <div class="panel-heading command-panel-heading">
+              <div><p class="kicker">OPERATOR INPUT EVIDENCE</p><h2 id="terminal-commands-heading">Submitted terminal commands</h2><p class="command-panel-intro">Reconstructed commands from terminal recordings and UAT input. Terminal output and generic UI text are excluded.</p></div>
+              <span id="terminal-command-count" class="command-count">0 commands</span>
+            </div>
+            <div class="command-toolbar" aria-label="Command evidence controls">
+              <label class="command-search-label">Search loaded commands<input id="terminal-command-search" type="search" placeholder="Command, user, path, or evidence ID" autocomplete="off" /></label>
+              <label class="command-source-label">Input source<select id="terminal-command-source"><option value="all">All sources</option><option value="terminal_recording">Terminal recording</option><option value="uat">UAT input</option></select></label>
+              <button class="button quiet command-copy-all" id="copy-terminal-commands" type="button" disabled>Copy visible</button>
+            </div>
+            <p id="terminal-command-status" class="command-status" role="status" aria-live="polite">Waiting for a synchronized playhead.</p>
+            <div id="terminal-command-list" class="terminal-command-list" aria-live="polite"></div>
+          </section>
+          <div class="coverage-strip panel">
+            <div><span class="kicker">ZEEK DATA</span><strong id="zeek-status">Not indexed</strong></div>
+            <div><span class="kicker">SURICATA DATA</span><strong id="suricata-status">Not indexed</strong></div>
+            <button class="coverage-item" id="untimed-open" type="button"><span class="kicker">UNTIMED ROWS</span><strong id="untimed-count">--</strong><span class="coverage-hint">Inspect rows</span></button>
+          </div>
+          <section class="untimed-panel panel hidden" id="untimed-panel">
+            <div class="panel-heading"><div><p class="kicker">OUTSIDE THE TIMELINE</p><h2>Rows without a usable timestamp</h2></div><button id="close-untimed" class="button quiet" type="button">Close</button></div>
+            <div id="untimed-events" class="event-list"></div>
+          </section>
+        </section>
+
+        <aside class="events-panel panel">
+          <div class="panel-heading events-heading"><div><p class="kicker">NORMALIZED EVENT ROWS</p><h2 id="feed-heading">Events near playhead</h2></div><label class="radius-select">Window<select id="radius-select"><option value="10">±10 sec</option><option value="30" selected>±30 sec</option><option value="120">±2 min</option></select></label></div>
+          <div class="group-tabs" role="tablist" aria-label="Filter event group">
+            <button class="group-tab active" data-group="all" role="tab" aria-selected="true">All</button>
+            <button class="group-tab" data-group="operator" role="tab" aria-selected="false">Operator</button>
+            <button class="group-tab" data-group="host" role="tab" aria-selected="false">Host</button>
+            <button class="group-tab" data-group="network" role="tab" aria-selected="false">Network</button>
+            <button class="group-tab" data-group="sensor" role="tab" aria-selected="false">Sensor</button>
+            <button class="group-tab" data-group="tools" role="tab" aria-selected="false">Tools</button>
+          </div>
+          <div class="feed-status" id="feed-status">Build the local index, then confirm the recording’s UTC start.</div>
+          <div class="event-list" id="events-list" aria-live="polite"></div>
+          <div class="feed-footer"><span id="event-count">0 rows</span><span>Each card represents one normalized CSV row.</span></div>
+        </aside>
+      </section>
+      <footer class="footer-note">Video is visual context only. All displayed event fields come from the normalized CSV; no video analysis or raw-source processing occurs.</footer>
+    </main>
+  </body>
+</html>

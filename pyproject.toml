@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [
+  "outputs",
+  ".test-tmp",
+  ".test-tmp-*",
+  ".pytest_cache",
+  "session_review/cache",
+  "session_review/converted-media",
+]
+addopts = "-p no:cacheprovider"
+pythonpath = [".", "scripts"]

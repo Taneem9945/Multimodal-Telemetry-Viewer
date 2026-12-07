@@ -1,0 +1,3 @@
+cache/
+.test-tmp/
+__pycache__/

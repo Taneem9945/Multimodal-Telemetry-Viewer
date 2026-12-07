@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+~$*
+.pytest_cache/
+outputs/
+.test-tmp/
+.test-tmp-*/
+.pytest-tmp-*/
+session_review/cache/
+session_review/converted-media/
