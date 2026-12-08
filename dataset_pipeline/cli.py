@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
+from pathlib import Path
 
 
 COMMANDS = {
@@ -56,15 +57,23 @@ def main(argv: list[str] | None = None) -> int:
         }
         if dataset_name != "P050" and p050_only.intersection(command_args):
             build_parser().error("P050 extraction and repair options require --dataset-name P050")
-        if dataset_name == "P050":
-            module_name = "dataset_pipeline.event_builder"
-            command_args = [
-                arg for index, arg in enumerate(command_args)
-                if arg != "--dataset-name" and not (index > 0 and command_args[index - 1] == "--dataset-name")
-                and not arg.startswith("--dataset-name=")
-            ]
-        else:
-            module_name = "dataset_pipeline.dataset_normalizer"
+        def option_path(option: str) -> Path | None:
+            for index, argument in enumerate(command_args):
+                if argument == option and index + 1 < len(command_args):
+                    return Path(command_args[index + 1])
+                if argument.startswith(option + "="):
+                    return Path(argument.split("=", 1)[1])
+            return None
+
+        from dataset_pipeline.build import run_build
+        from dataset_pipeline.profiles import profile_for
+
+        profile = profile_for(
+            dataset_name,
+            data_root=option_path("--data-root"),
+            output_root=option_path("--output-root"),
+        )
+        return run_build(profile, command_args)
     else:
         module_name, _ = COMMANDS[command]
     module = importlib.import_module(module_name)

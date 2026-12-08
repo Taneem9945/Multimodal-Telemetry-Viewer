@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import sys
 import types
-
 from dataset_pipeline import cli
 
 
@@ -31,22 +30,16 @@ def test_cli_dispatches_subcommand_arguments_and_restores_argv(monkeypatch):
 
 
 def test_build_routes_dataset_name_to_single_profile_dispatch(monkeypatch):
+    from dataset_pipeline import build
+
     observed = []
-
-    def module_main():
-        observed.extend(sys.argv)
-
-    module = types.SimpleNamespace(main=module_main)
-    monkeypatch.setattr(cli.importlib, "import_module", lambda name: (observed.append(name), module)[1])
+    monkeypatch.setattr(build, "run_build", lambda profile, args: (observed.append((profile, args)), 0)[1])
 
     assert cli.main(["build", "--dataset-name", "P003", "--summary"]) == 0
-    assert observed == [
-        "dataset_pipeline.dataset_normalizer",
-        "python -m dataset_pipeline build",
-        "--dataset-name",
-        "P003",
-        "--summary",
-    ]
+    profile, args = observed[0]
+    assert profile.name == "P003"
+    assert profile.pcap_fallback is False
+    assert args == ["--dataset-name", "P003", "--summary"]
 
 
 def test_cli_rejects_unknown_subcommand():

@@ -3,8 +3,8 @@
 ## Code layout
 
 - `dataset_pipeline/` is the single home for dataset creation, export, and maintenance
-  commands. Builder and shared modules stay separated by responsibility; `tools/` groups
-  CSV/dictionary operations.
+  commands. `build.py` is the shared orchestration entry; `profiles.py` owns dataset paths,
+  schema references, and capabilities. `tools/` groups CSV/dictionary operations.
 - Run dataset tasks through the unified CLI: `python -m dataset_pipeline --help`.
 - `tests/` contains focused conversion, source-ingestion, export, and CLI tests. Similar
   discovery checks and dataset-specific spelling cases share test modules; distinct
@@ -27,8 +27,11 @@ python -m pytest -q --basetemp $pytestTemp
 ```
 
 Dataset normalization lives under `dataset_pipeline/` behind one `build` command. The
-selected dataset name chooses the appropriate processing profile. The
-P050 builder accepts its current schema plus legacy versions 21 and 22. Versions 1 through 20 are no
+selected dataset name chooses a profile that supplies default paths and schema policy. P050
+declares the additional PCAP fallback capability. Shared parser, event-stream, and inference
+modules are reused by both execution paths; P050 retains its specialized extraction and
+finalization flow for PCAP recovery and saved-output repair. The P050 schema accepts its
+current version plus legacy versions 21 and 22. Versions 1 through 20 are no
 longer migrated in place; rebuild those schemas from source data if they are encountered.
 
 Before every build or validation run, follow the [Run Efficiency Checklist](notes/run_efficiency_checklist.md). Check for changed inputs and reusable per-PCAP results first, and avoid rebuilding or rescanning unaffected multi-gigabyte artifacts.
