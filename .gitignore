@@ -6,5 +6,5 @@ outputs/
 .test-tmp/
 .test-tmp-*/
 .pytest-tmp-*/
-session_review/cache/
-session_review/converted-media/
+multimodal_telemetry_viewer/cache/
+multimodal_telemetry_viewer/converted-media/

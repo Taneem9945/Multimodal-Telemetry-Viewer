@@ -7,7 +7,7 @@ import sys
 import pytest
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "dataset_pipeline" / "tools" / "align_dataset_dictionary.py"
 SPEC = importlib.util.spec_from_file_location("experiment3_dictionary_alignment", SCRIPT)
 ALIGN = importlib.util.module_from_spec(SPEC)
@@ -16,7 +16,7 @@ sys.modules[SPEC.name] = ALIGN
 SPEC.loader.exec_module(ALIGN)
 
 
-def test_align_record_maps_verified_alias_and_preserves_p003_only_value():
+def test_alignment_maps_verified_alias_and_preserves_unmapped_source_value():
     source = {
         "event_id": "evt-1",
         "suricata_alert_signature_id": "2260002",

@@ -2,24 +2,24 @@ from pathlib import Path
 import sys
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from dataset_pipeline import heuristic_inference as SANN
 
 
-def test_sann_command_rule_assigns_phase_tactic_and_technique():
+def test_command_heuristic_assigns_phase_tactic_and_technique():
     assert SANN.classify_phase("nmap -sV 10.0.0.2", "", "terminal", "") == (
         "reconnaissance", "TA0043", "T1046"
     )
 
 
-def test_sann_action_rule_uses_raw_evidence_for_ids_alert():
+def test_action_heuristic_uses_raw_evidence_for_ids_alert():
     assert SANN.classify_phase("", "ids_alert", "suricata", '{"proto":"ssh"}') == (
         "lateral_movement", "TA0008", "T1021"
     )
 
 
-def test_sann_classifier_returns_unknown_for_unmatched_activity():
+def test_classifier_returns_unknown_for_unmatched_activity():
     assert SANN.classify_phase("", "routine_event", "", "") == ("unknown", "", "")
 
 
@@ -29,7 +29,7 @@ def test_availability_code_distinguishes_absent_raw_and_generated():
     assert SANN.availability_code(7, 2) == 2
 
 
-def test_csv_row_enrichment_preserves_supplied_labels_and_infers_missing_ones():
+def test_csv_enrichment_preserves_supplied_labels_and_infers_missing_ones():
     row = {
         "source_type": "terminal_recording",
         "event_type": "terminal_command",

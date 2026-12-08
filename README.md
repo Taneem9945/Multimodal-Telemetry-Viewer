@@ -6,32 +6,39 @@
   commands. `build.py` is the shared orchestration entry; `profiles.py` owns dataset paths,
   schema references, and capabilities. `tools/` groups CSV/dictionary operations.
 - Run dataset tasks through the unified CLI: `python -m dataset_pipeline --help`.
-- `tests/` contains focused conversion, source-ingestion, export, and CLI tests. Similar
-  discovery checks and dataset-specific spelling cases share test modules; distinct
-  behaviors remain separate to keep failures easy to diagnose.
+- `dataset_pipeline/tests/` is the single conversion test suite. `test_build_workflow.py`
+  covers shared CLI/profile orchestration; focused modules cover ingestion, event handling,
+  schema/export, and inventory contracts without mixing unrelated failures.
 - `outputs/`, `notes/`, and `schemas/` are durable data products and documentation; do not
   use them for temporary files or test fixtures.
-- `session_review/` remains a standalone review app with its own tests and runtime cache.
+- `multimodal_telemetry_viewer/` contains the video and normalized-event viewer, its own tests, and runtime cache.
 
-The unified CLI subcommands are `build`, `split-csv`,
+The unified CLI subcommands are `build`, `convert-video`, `split-csv`,
 `export-dictionary`, `align-p003`, `apply-p050-categories`, `drop-zeek-duplicates`,
 `flatten-sensor-payload`, and `sync-dictionary`. Run each with `--help` before using
 an output-changing operation.
 
-Run tests from this directory (not `C:\Windows\System32`). Keep pytest scratch data in
-the Windows temp directory so repeated runs do not accumulate `.test*` folders here:
+Dataset-conversion tests live in `dataset_pipeline/tests/`; viewer tests live in
+`multimodal_telemetry_viewer/tests/`. They each have a local pytest configuration. From the relevant
+folder, run its suite with a fresh basetemp in Windows Temp (not `C:\Windows\System32`):
 
 ```powershell
 $pytestTemp = Join-Path $env:TEMP ("experiment3-pytest-" + [guid]::NewGuid().ToString("N"))
+Push-Location dataset_pipeline
 python -m pytest -q --basetemp $pytestTemp
+Pop-Location
 ```
 
+Run the Multimodal Telemetry Viewer tests separately using the commands in
+[`multimodal_telemetry_viewer/README.md`](multimodal_telemetry_viewer/README.md).
+
 Dataset normalization lives under `dataset_pipeline/` behind one `build` command. The
-selected dataset name chooses a profile that supplies default paths and schema policy. P050
-declares the additional PCAP fallback capability. Shared parser, event-stream, and inference
-modules are reused by both execution paths; P050 retains its specialized extraction and
-finalization flow for PCAP recovery and saved-output repair. The P050 schema accepts its
-current version plus legacy versions 21 and 22. Versions 1 through 20 are no
+selected dataset name chooses a profile that supplies default paths and capabilities. P050
+declares PCAP fallback and the associated extraction/repair operations. All command parsing,
+validation, and result reporting are centralized in the shared build entry point; legacy
+module commands only forward to it. Specialized source extraction remains an internal
+capability, while event parsing and export use shared pipeline primitives. The P050 schema
+accepts its current version plus legacy versions 21 and 22. Versions 1 through 20 are no
 longer migrated in place; rebuild those schemas from source data if they are encountered.
 
 Before every build or validation run, follow the [Run Efficiency Checklist](notes/run_efficiency_checklist.md). Check for changed inputs and reusable per-PCAP results first, and avoid rebuilding or rescanning unaffected multi-gigabyte artifacts.

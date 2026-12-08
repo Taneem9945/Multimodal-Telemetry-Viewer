@@ -9,7 +9,7 @@ from src.mixed_data.parsers import parse_crontab_records
 from src.mixed_data.source_manifest import P025PrototypeManifest, SourceSpec
 
 
-EXPERIMENT3_ROOT = Path(__file__).resolve().parents[1]
+EXPERIMENT3_ROOT = Path(__file__).resolve().parents[2]
 BUILDER_PATH = EXPERIMENT3_ROOT / "dataset_pipeline" / "dataset_normalizer.py"
 from dataset_pipeline.workspace_paths import WATCHER_DATA_ROOT
 SPEC = importlib.util.spec_from_file_location("p004_shared_builder_tests", BUILDER_PATH)
@@ -92,7 +92,7 @@ def test_schedule_flattens_once_into_the_named_source_column():
     assert "feature_host_crontab_schedule" not in derived_values
 
 
-def test_only_p004_manifest_selects_crontab_snapshots():
+def test_crontab_snapshots_are_selected_only_for_the_supporting_dataset():
     data_root = WATCHER_DATA_ROOT / "P004_COMPLETE/P004"
     p004 = BUILDER.manifest_data(data_root, BUILDER.P025Run("user4003", "ckc2", "1", "P004"))
     p022 = BUILDER.manifest_data(data_root, BUILDER.P025Run("user3011", "ckc2c", "1", "P022"))
@@ -107,7 +107,7 @@ def test_only_p004_manifest_selects_crontab_snapshots():
     assert not any(source["source_type"] == "host_crontab" for source in p050["selected_sources"])
 
 
-def test_p022_manifest_selects_zeek_analyzer_diagnostics():
+def test_manifest_selects_zeek_analyzer_diagnostics_for_supported_profile():
     data_root = WATCHER_DATA_ROOT / "P022_COMPLETE/P022"
     p022 = BUILDER.manifest_data(data_root, BUILDER.P025Run("user3011", "ckc2c", "1", "P022"))
     analyzer = [source for source in p022["selected_sources"] if source["source_type"] == "zeek_analyzer"]
@@ -231,7 +231,7 @@ def test_dictionary_schema_keeps_order_and_rejects_unregistered_fields():
         raise AssertionError("undocumented columns must not be silently dropped")
 
 
-def test_p004_source_aliases_are_mapped_without_duplicate_columns():
+def test_host_configuration_aliases_map_without_duplicate_columns():
     experiment3 = BUILDER.EXPERIMENT3
     base = {
         "command": "/bin/connection_check.sh",
@@ -293,7 +293,7 @@ def test_p004_source_aliases_are_mapped_without_duplicate_columns():
     assert p008_source["suricata_capture_file"] == "/var/log/suricata/log.pcap"
 
 
-def test_p004_alias_mapping_rejects_conflicting_shared_values():
+def test_alias_mapping_rejects_conflicting_shared_values():
     try:
         BUILDER.EXPERIMENT3.canonicalize_csv_fields(
             {"command": "different-command"},
@@ -305,12 +305,6 @@ def test_p004_alias_mapping_rejects_conflicting_shared_values():
         assert "host_crontab_command" in str(error)
     else:
         raise AssertionError("conflicting alias values must not be silently overwritten")
-
-
-def test_sensor_packet_password_typo_aliases_to_dictionary_column():
-    source = {"feature_sensor_packet_payload_passsword_json": '["password"]'}
-    BUILDER.EXPERIMENT3.canonicalize_csv_fields({}, source, {}, {})
-    assert source == {"feature_sensor_packet_payload_password_json": '["password"]'}
 
 
 def test_dictionary_schema_accepts_only_explicit_aliases_and_reconstruction_fields():
@@ -385,7 +379,7 @@ def test_zeek_x509_mirrors_canonicalize_and_distinct_tls_fields_are_documented()
     )
 
 
-def test_p004_unique_populated_fields_are_documented():
+def test_populated_host_configuration_fields_are_documented():
     with (EXPERIMENT3_ROOT / "notes" / "data_dictionary.csv").open(
         "r", newline="", encoding="utf-8-sig"
     ) as file:

@@ -35,7 +35,7 @@ selected_sources:
     return manifest
 
 
-def test_p050_reconstructs_uat_commands_without_keystroke_events(tmp_path: Path):
+def test_uat_reconstructs_submitted_commands_without_keystroke_events(tmp_path: Path):
     source_dir = tmp_path / "user0001" / "ckc1" / "1" / "atkr-kali"
     source_dir.mkdir(parents=True)
     (source_dir / "UAT-test.tsv").write_text(
@@ -64,7 +64,7 @@ def test_p050_reconstructs_uat_commands_without_keystroke_events(tmp_path: Path)
     assert all("source_row" in event.stable_ids for event in events)
 
 
-def test_p050_cast_extracts_prompt_commands_and_strips_ansi(tmp_path: Path):
+def test_terminal_cast_extracts_prompt_commands_and_strips_ansi(tmp_path: Path):
     source_dir = tmp_path / "user0001" / "ckc1" / "1" / "atkr-kali"
     source_dir.mkdir(parents=True)
     cast = source_dir / "experiment-test.cast"
@@ -88,7 +88,7 @@ def test_p050_cast_extracts_prompt_commands_and_strips_ansi(tmp_path: Path):
     assert events[0].tool == "terminal"
 
 
-def test_p050_manifest_selects_only_operator_files(tmp_path: Path):
+def test_operator_manifest_selects_only_operator_recordings(tmp_path: Path):
     source_dir = tmp_path / "user0001" / "ckc1" / "1" / "atkr-kali"
     source_dir.mkdir(parents=True)
     (source_dir / "UAT-test.tsv").write_text("", encoding="utf-8")
@@ -134,7 +134,7 @@ def test_source_inventory_reports_missing_and_present_empty_sources(tmp_path: Pa
     assert "No files were found" in by_type["suricata_event"]["message"]
 
 
-def test_p050_manifests_resolve_inside_p050_folder_only():
+def test_participant_manifests_resolve_inside_the_selected_dataset_root():
     for manifest_name, participant_path in (
         ("p050_user1025.yaml", "user1025/ckc1c/1"),
         ("p050_user3025.yaml", "user3025/ckc2c/1"),

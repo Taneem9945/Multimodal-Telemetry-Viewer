@@ -24,6 +24,7 @@ EXPERIMENT3_ROOT = HERE.parent
 if str(EXPERIMENT3_ROOT) not in sys.path:
     sys.path.insert(0, str(EXPERIMENT3_ROOT))
 from dataset_pipeline.workspace_paths import WATCHER_DATA_ROOT
+from dataset_pipeline.tools.convert_video_playback import media_id_for_path
 
 OUTPUT_ROOT = HERE.parent / "outputs"
 DATA_ROOT = WATCHER_DATA_ROOT
@@ -440,7 +441,7 @@ def _build_catalog(outputs_root: Path, data_root: Path) -> dict:
                 try:
                     for candidate in person_root.rglob("*"):
                         if candidate.is_file() and candidate.suffix.casefold() in VIDEO_EXTENSIONS:
-                            media_id = hashlib.sha1(str(candidate.resolve()).encode()).hexdigest()[:16]
+                            media_id = media_id_for_path(candidate)
                             media.append({"id": media_id, "name": candidate.name,
                                           "relative_path": str(candidate.relative_to(person_root)).replace("\\", "/"),
                                           "size_bytes": candidate.stat().st_size,
@@ -488,7 +489,30 @@ def browser_playback_path(source_path: Path, media_id: str) -> Path:
     cache_root = CACHE_ROOT.resolve()
     if cache_root in converted.parents and converted.is_file():
         return converted
-    return Path(source_path).resolve()
+    source = Path(source_path).resolve()
+    try:
+        parts = source.relative_to(DATA_ROOT.resolve()).parts
+    except ValueError:
+        parts = ()
+    if parts and parts[0].casefold().startswith(("user", "puser")):
+        dataset, participant = DATA_ROOT.name, parts[0]
+    else:
+        dataset_index = 1 if len(parts) > 1 and parts[0].casefold().endswith("_complete") else 0
+        dataset = parts[dataset_index] if len(parts) > dataset_index else None
+        participant = next(
+            (part for part in parts[dataset_index + 1:] if part.casefold().startswith(("user", "puser"))),
+            None,
+        )
+    if dataset:
+        candidates = []
+        if participant:
+            candidates.append(OUTPUT_ROOT / dataset / participant / f"{media_id}.mp4")
+        candidates.append(OUTPUT_ROOT / dataset / f"{media_id}.mp4")
+        for candidate in candidates:
+            resolved = candidate.resolve()
+            if OUTPUT_ROOT.resolve() in resolved.parents and resolved.is_file():
+                return resolved
+    return source
 
 
 def _start_index(run_id: str, run: dict) -> dict:
@@ -524,7 +548,7 @@ def _start_index(run_id: str, run: dict) -> dict:
 
 
 class ReviewHandler(BaseHTTPRequestHandler):
-    server_version = "SessionReview/1.0"
+    server_version = "MultimodalTelemetryViewer/1.0"
 
     def log_message(self, format, *args):
         print(f"[{self.log_date_time_string()}] {format % args}")
@@ -628,7 +652,7 @@ class ReviewHandler(BaseHTTPRequestHandler):
             return self._json({"error": "Unknown recording"}, 404)
         data_root = DATA_ROOT.resolve()
         matching = next((candidate for run in discover_runs().values() for candidate in run.get("_media_paths", [])
-                         if hashlib.sha1(str(candidate.resolve()).encode()).hexdigest()[:16] == media_id), None)
+                         if media_id_for_path(candidate) == media_id), None)
         if not matching:
             return self._json({"error": "Recording is unavailable"}, 404)
         path = browser_playback_path(matching, media_id)
@@ -682,9 +706,9 @@ def _media_paths(run: dict) -> list[Path]:
 
 
 def main():
-    host, port = "127.0.0.1", int(os.environ.get("SESSION_REVIEW_PORT", "8765"))
+    host, port = "127.0.0.1", int(os.environ.get("MULTIMODAL_TELEMETRY_VIEWER_PORT", "8765"))
     server = ThreadingHTTPServer((host, port), ReviewHandler)
-    print(f"Session Review running at http://{host}:{port}")
+    print(f"Multimodal Telemetry Viewer running at http://{host}:{port}")
     print("Use Ctrl+C to stop. Large normalized runs are indexed only when selected.")
     try:
         server.serve_forever()

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import bisect
 import csv
 import gzip
@@ -2948,35 +2947,14 @@ def repair_saved_outputs() -> dict[str, Any]:
     return summary
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the isolated Experiment 3 P050 cleaned and PCAP-enriched event stream.")
-    parser.add_argument("--summary", action="store_true", help="Print the build summary as JSON.")
-    parser.add_argument("--export-csv-only", action="store_true", help="Export CSVs from manually retained temporary JSONL intermediates; normal builds do not retain them.")
-    parser.add_argument("--refresh-csv-schema", action="store_true", help="Re-discover fields from manually retained JSONL intermediates and increment the shared schema version.")
-    parser.add_argument("--repair-saved-suricata-timestamps", action="store_true", help="Repair zero-time Suricata flow summaries from preserved flow.start values, then re-sort and rebuild saved CSV artifacts without rerunning PCAP tools.")
-    parser.add_argument("--repair-saved-event-integrity", action="store_true", help="Restore participant/source identity, timestamp consistency, event ID uniqueness, and chronological order in saved P050 JSONL, then rebuild CSV without rerunning PCAP tools.")
-    parser.add_argument("--update-et-open", action="store_true", help="Explicitly fetch/update ET Open rules with suricata-update; never run implicitly during a build.")
-    parser.add_argument("--compare-p025-suricata", action="store_true", help="Replay the P025 Suricata PCAP with ET Open and write an isolated compatibility comparison report.")
-    args = parser.parse_args()
-    if args.update_et_open:
-        print(json.dumps(prepare_et_open_rules(), indent=2))
-        return
-    if args.compare_p025_suricata:
-        summary = compare_p025_suricata()
-        print(json.dumps(summary, indent=2))
-        return
-    if args.repair_saved_suricata_timestamps:
-        summary = repair_saved_outputs()
-    elif args.repair_saved_event_integrity:
-        summary = repair_saved_event_integrity()
-    else:
-        summary = export_csv_only(refresh_schema=args.refresh_csv_schema) if args.export_csv_only else build()
-    if args.summary:
-        print(json.dumps(summary, indent=2))
-    else:
-        output_paths = summary.get("csv_outputs", summary.get("event_outputs", {}))
-        print("\n".join(output_paths.values()))
+def main() -> int:
+    """Compatibility entry point; all command parsing lives in dataset_pipeline.cli."""
+    import sys
+
+    from dataset_pipeline.cli import main as cli_main
+
+    return cli_main(["build", "--dataset-name", "P050", *sys.argv[1:]])
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

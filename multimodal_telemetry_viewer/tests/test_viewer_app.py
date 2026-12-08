@@ -12,12 +12,12 @@ from http.server import ThreadingHTTPServer
 
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "server.py"
-SPEC = importlib.util.spec_from_file_location("session_review_server", MODULE_PATH)
+SPEC = importlib.util.spec_from_file_location("multimodal_telemetry_viewer_server", MODULE_PATH)
 server = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(server)
 
 
-class SessionReviewTests(unittest.TestCase):
+class MultimodalTelemetryViewerTests(unittest.TestCase):
     def test_full_csv_takes_precedence_over_parts(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -97,6 +97,29 @@ class SessionReviewTests(unittest.TestCase):
 
             self.assertEqual(server.browser_playback_path(source, media_id), converted)
             self.assertEqual(source.read_bytes(), b"original-theora")
+            server.CACHE_ROOT = original_cache
+
+    def test_participant_output_copy_is_used_when_shared_cache_is_absent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original_data = server.DATA_ROOT
+            original_output = server.OUTPUT_ROOT
+            original_cache = server.CACHE_ROOT
+            server.DATA_ROOT = root / "raw"
+            server.OUTPUT_ROOT = root / "outputs"
+            server.CACHE_ROOT = root / "cache"
+            source = server.DATA_ROOT / "P052_COMPLETE" / "P052" / "user0052" / "ckc1" / "1" / "recording.ogv"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"original-theora")
+            media_id = server.media_id_for_path(source)
+            converted = server.OUTPUT_ROOT / "P052" / "user0052" / f"{media_id}.mp4"
+            converted.parent.mkdir(parents=True)
+            converted.write_bytes(b"browser-mp4")
+
+            self.assertEqual(server.browser_playback_path(source, media_id), converted)
+            self.assertEqual(source.read_bytes(), b"original-theora")
+            server.DATA_ROOT = original_data
+            server.OUTPUT_ROOT = original_output
             server.CACHE_ROOT = original_cache
 
     def test_index_keeps_timed_and_untimed_rows_and_large_fields(self):

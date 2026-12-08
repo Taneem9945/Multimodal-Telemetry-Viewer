@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from _p050_builder import MODULE
+from _event_pipeline_support import MODULE
 
 
 def test_event_type_pairing_matches_http_across_small_timestamp_difference():

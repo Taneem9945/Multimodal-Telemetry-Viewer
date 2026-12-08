@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from _p050_builder import MODULE
+from _event_pipeline_support import MODULE
 
 
 def test_uat_detail_preserves_key_metadata_and_reconstructs_command(tmp_path: Path):

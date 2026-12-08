@@ -2,12 +2,13 @@ import csv
 import importlib.util
 import json
 from pathlib import Path
+import sys
 
 import pytest
 
 
 SCRIPT_PATH = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "dataset_pipeline"
     / "tools"
     / "export_dictionary_and_counts.py"
@@ -16,6 +17,13 @@ SPEC = importlib.util.spec_from_file_location("export_data_dictionary", SCRIPT_P
 EXPORTER = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(EXPORTER)
+
+BUILDER_PATH = Path(__file__).resolve().parents[2] / "dataset_pipeline" / "event_builder.py"
+BUILDER_SPEC = importlib.util.spec_from_file_location("dictionary_schema_builder", BUILDER_PATH)
+BUILDER = importlib.util.module_from_spec(BUILDER_SPEC)
+assert BUILDER_SPEC and BUILDER_SPEC.loader
+sys.modules[BUILDER_SPEC.name] = BUILDER
+BUILDER_SPEC.loader.exec_module(BUILDER)
 
 
 @pytest.fixture
@@ -167,3 +175,27 @@ def test_export_uses_one_shared_dictionary_without_dataset_copies(exporter_files
     assert dictionary_path.read_bytes() == original_dictionary
     assert not list((output / "P050").glob("*data_dictionary*.csv"))
     assert not (output / "P050" / "Data Dictionary.csv").exists()
+
+
+@pytest.mark.parametrize(
+    "misspelled_column",
+    [
+        "feature_sensor_packet_payload_passowrd_json",
+        "feature_sensor_packet_payload_passwprd_json",
+        "feature_sensor_packet_payload_passsword_json",
+    ],
+)
+def test_sensor_packet_password_spelling_variants_map_to_canonical_column(misspelled_column):
+    source = {misspelled_column: '["password"]'}
+
+    BUILDER.canonicalize_csv_fields({}, source, {}, {})
+
+    assert source == {"feature_sensor_packet_payload_password_json": '["password"]'}
+
+
+def test_zeek_ssl_ja3_is_documented_in_master_dictionary():
+    dictionary = Path(__file__).resolve().parents[2] / "notes" / "data_dictionary.csv"
+    with dictionary.open("r", newline="", encoding="utf-8-sig") as file:
+        columns = [row["column_name"] for row in csv.DictReader(file)]
+
+    assert columns.count("zeek_ssl_ja3") == 1

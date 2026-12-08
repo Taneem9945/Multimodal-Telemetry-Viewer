@@ -10,6 +10,7 @@ from pathlib import Path
 
 COMMANDS = {
     "build": (None, "Build a normalized dataset; --dataset-name selects its processing profile."),
+    "convert-video": ("dataset_pipeline.tools.convert_video_playback", "Convert OGV recordings into browser-playable MP4 cache files."),
     "split-csv": ("dataset_pipeline.tools.split_event_csvs", "Split canonical event CSVs into row-limited parts."),
     "export-dictionary": ("dataset_pipeline.tools.export_dictionary_and_counts", "Validate the dictionary and export column counts."),
     "align-p003": ("dataset_pipeline.tools.align_dataset_dictionary", "Align P003 exports to the master dictionary."),

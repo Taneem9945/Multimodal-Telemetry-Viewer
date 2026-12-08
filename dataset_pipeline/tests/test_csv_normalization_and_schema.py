@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from _p050_builder import MODULE
+from _event_pipeline_support import MODULE
 
 
 def test_csv_safe_value_escapes_nul_without_changing_other_text():
@@ -14,7 +14,7 @@ def test_csv_safe_value_escapes_nul_without_changing_other_text():
     assert MODULE.csv_safe_value(12) == 12
 
 
-def test_csv_export_keeps_p050_events_separate_by_participant(tmp_path: Path, monkeypatch):
+def test_csv_export_keeps_events_separate_by_participant(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(MODULE, "DATASET_OUTPUT_ROOT", tmp_path)
     monkeypatch.setattr(MODULE, "OUTPUT_ROOT", tmp_path)
     monkeypatch.setattr(MODULE, "CSV_SCHEMA_PATH", tmp_path / "schemas" / "p050_event_csv_schema_v1.json")
@@ -431,13 +431,8 @@ def test_existing_csv_schema_rejects_unregistered_source_fields():
         MODULE.event_to_sann_csv_row(event, schema)
 
 
-def test_builder_schema_version_matches_checked_in_p050_schema():
-    checked_in = json.loads(MODULE.CSV_SCHEMA_PATH.read_text(encoding="utf-8"))
-    assert checked_in["schema_version"] == MODULE.CSV_SCHEMA_VERSION
-
-
 @pytest.mark.parametrize("legacy_version", [1, 20])
-def test_p050_schema_rejects_retired_legacy_versions(tmp_path: Path, monkeypatch, legacy_version):
+def test_schema_rejects_retired_legacy_versions(tmp_path: Path, monkeypatch, legacy_version):
     schema = MODULE.build_csv_schema([])
     schema["schema_version"] = legacy_version
     schema_path = tmp_path / "schema.json"
@@ -449,7 +444,7 @@ def test_p050_schema_rejects_retired_legacy_versions(tmp_path: Path, monkeypatch
 
 
 @pytest.mark.parametrize("previous_version", [21, 22])
-def test_p050_schema_upgrades_current_legacy_versions(previous_version, tmp_path: Path, monkeypatch):
+def test_schema_upgrades_supported_legacy_versions(previous_version, tmp_path: Path, monkeypatch):
     schema = MODULE.build_csv_schema([])
     schema["schema_version"] = previous_version
     schema_path = tmp_path / "schema.json"
@@ -582,7 +577,7 @@ def test_zeek_shared_identity_feature_promotes_to_common_column_when_needed():
     assert "feature_zeek_conn_id_resp_p" not in schema["columns"]
 
 
-def test_csv_row_uses_sann_header_and_experiment3_provenance():
+def test_csv_row_preserves_behavior_labels_and_source_provenance():
     event = {
             "event_id": "event-1",
             "participant_id": "user1025",

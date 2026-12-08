@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import csv
 import hashlib
 import json
@@ -753,40 +752,17 @@ def summarize_existing_outputs(dataset_name: str, dataset_root: Path, output_roo
     return summary
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Normalize all participant runs into P050-compatible Experiment 3 event files.")
-    parser.add_argument("--dataset-name", default="P025", help="Dataset label for event IDs and output filenames (default: P025).")
-    parser.add_argument("--data-root", type=Path, default=P025_DATA_ROOT, help="Root containing participant directories.")
-    parser.add_argument("--output-root", type=Path, default=OUTPUT_ROOT, help="Isolated output folder for this dataset.")
-    parser.add_argument("--summary", action="store_true", help="Print the compact output summary as JSON.")
-    parser.add_argument("--export-saved-jsonl", action="store_true", help="Rebuild CSV and summary artifacts from saved event JSONL without rerunning parsers or PCAP tools.")
-    parser.add_argument("--summary-existing", action="store_true", help="Write summary from existing metadata without rereading large event files.")
-    parser.add_argument("--retain-event-jsonl", action="store_true", help="Keep normalized event JSONL files after a successful build; by default they are temporary intermediates and removed after CSV export.")
-    parser.add_argument("--data-dictionary", type=Path, help="Use this ordered data dictionary as the export schema and save a dataset copy.")
-    parser.add_argument("--participant-subdirs", action="store_true", help="Place each participant's CSV and metadata in a participant subfolder.")
-    args = parser.parse_args()
-    if args.summary_existing:
-        summary = summarize_existing_outputs(args.dataset_name, args.data_root, args.output_root)
-    elif args.export_saved_jsonl:
-        summary = export_saved_jsonl(
-            args.dataset_name,
-            args.data_root,
-            args.output_root,
-            dictionary_path=args.data_dictionary,
-            participant_subdirs=args.participant_subdirs,
-            retain_event_jsonl=args.retain_event_jsonl,
-        )
-    else:
-        summary = build_all(
-            args.dataset_name,
-            args.data_root,
-            args.output_root,
-            retain_event_jsonl=args.retain_event_jsonl,
-            dictionary_path=args.data_dictionary,
-            participant_subdirs=args.participant_subdirs,
-        )
-    print(json.dumps(summary, indent=2) if args.summary else "\n".join(item["csv"] for item in summary["runs"]))
+def main() -> int:
+    """Compatibility entry point; all command parsing lives in dataset_pipeline.cli."""
+    import sys
+
+    from dataset_pipeline.cli import main as cli_main
+
+    arguments = list(sys.argv[1:])
+    if not any(arg == "--dataset-name" or arg.startswith("--dataset-name=") for arg in arguments):
+        arguments.extend(["--dataset-name", "P025"])
+    return cli_main(["build", *arguments])
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

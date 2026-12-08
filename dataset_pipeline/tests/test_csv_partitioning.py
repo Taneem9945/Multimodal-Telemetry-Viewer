@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 SCRIPT = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "dataset_pipeline"
     / "tools"
     / "split_event_csvs.py"
@@ -47,7 +47,7 @@ def test_splits_at_limit_and_preserves_quoted_multiline_values(tmp_path: Path) -
     assert _read_rows(source)[1] == original_rows
 
 
-def test_replaces_p050_user3025_csv_slices_but_keeps_xlsx(tmp_path: Path) -> None:
+def test_replaces_existing_csv_parts_without_touching_other_formats(tmp_path: Path) -> None:
     output_root = tmp_path / "outputs"
     run_dir = output_root / "P050" / "user3025"
     run_dir.mkdir(parents=True)

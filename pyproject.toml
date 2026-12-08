@@ -1,12 +1,12 @@
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["dataset_pipeline/tests"]
 norecursedirs = [
   "outputs",
   ".test-tmp",
   ".test-tmp-*",
   ".pytest_cache",
-  "session_review/cache",
-  "session_review/converted-media",
+  "multimodal_telemetry_viewer/cache",
+  "multimodal_telemetry_viewer/converted-media",
 ]
 addopts = "-p no:cacheprovider"
 pythonpath = [".", "scripts"]

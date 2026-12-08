@@ -3,17 +3,17 @@ from pathlib import Path
 
 
 SCRIPT = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "dataset_pipeline"
     / "event_builder.py"
 )
-SPEC = importlib.util.spec_from_file_location("experiment3_p050_builder_layout", SCRIPT)
+SPEC = importlib.util.spec_from_file_location("dataset_output_layout_builder", SCRIPT)
 BUILDER = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(BUILDER)
 
 
-def test_build_uses_user_folders_and_discards_event_jsonl(tmp_path, monkeypatch):
+def test_build_places_participant_outputs_in_subfolders_and_cleans_intermediates(tmp_path, monkeypatch):
     output = tmp_path / "outputs"
     dataset_output = output / "P050"
     monkeypatch.setattr(BUILDER, "OUTPUT_ROOT", output)

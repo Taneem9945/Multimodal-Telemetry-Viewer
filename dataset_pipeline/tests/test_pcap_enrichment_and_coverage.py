@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from _p050_builder import MODULE
+from _event_pipeline_support import MODULE
 
 
 def test_suricata_stats_engine_objects_flatten_to_named_scalar_columns():
@@ -483,3 +483,40 @@ def test_source_coverage_separates_host_zeek_suricata_and_missing_sources(tmp_pa
     assert coverage["host"]["event_count"] == 1
     assert coverage["zeek"]["status"] == "present"
     assert coverage["suricata"]["status"] == "empty_original_and_no_pcap_fallback"
+
+
+def test_suricata_pcap_replay_uses_single_thread_runmode(monkeypatch, tmp_path):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    commands = []
+    monkeypatch.setattr(
+        MODULE,
+        "tool_status",
+        lambda name: {
+            "tool": name,
+            "available": name == "suricata",
+            "path": "/usr/bin/suricata" if name == "suricata" else None,
+            "version": "test-version",
+        },
+    )
+    monkeypatch.setattr(MODULE, "temporary_work_directory", lambda _prefix: nullcontext(str(tmp_path)))
+    monkeypatch.setattr(MODULE, "read_generated_json_logs", lambda *_args, **_kwargs: [])
+
+    def fake_run(command, **_kwargs):
+        commands.append(command)
+        return SimpleNamespace(returncode=0, stderr="")
+
+    monkeypatch.setattr(MODULE.subprocess, "run", fake_run)
+
+    _, status = MODULE.run_pcap_tools(
+        tmp_path / "capture.pcap",
+        "user4029",
+        "ckc2",
+        set(),
+        True,
+        "/rules/suricata.rules",
+    )
+
+    assert status["suricata"]["status"] == "completed"
+    assert commands[0][-2:] == ["--runmode", "single"]

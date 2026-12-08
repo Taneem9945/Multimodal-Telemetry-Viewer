@@ -9,7 +9,7 @@ from pathlib import Path
 from src.mixed_data.source_manifest import P025PrototypeManifest, SourceSpec, iter_source_specs, open_source_text
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 BUILDER_PATH = ROOT / "dataset_pipeline" / "event_builder.py"
 SPEC = importlib.util.spec_from_file_location("gzip_experiment3_builder", BUILDER_PATH)
 BUILDER = importlib.util.module_from_spec(SPEC)
