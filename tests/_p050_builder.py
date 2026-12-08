@@ -8,4 +8,4 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from dataset_pipeline import p050_builder as MODULE
+from dataset_pipeline import p050_event_pipeline as MODULE

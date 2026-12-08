@@ -10,7 +10,7 @@ from types import SimpleNamespace
 BUILDER_PATH = (
     Path(__file__).resolve().parents[1]
     / "dataset_pipeline"
-    / "p050_builder.py"
+    / "p050_event_pipeline.py"
 )
 
 

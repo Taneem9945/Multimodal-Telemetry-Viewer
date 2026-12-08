@@ -8,7 +8,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "dataset_pipeline" / "tools" / "align_p003.py"
+SCRIPT = ROOT / "dataset_pipeline" / "tools" / "align_dataset_dictionary.py"
 SPEC = importlib.util.spec_from_file_location("experiment3_dictionary_alignment", SCRIPT)
 ALIGN = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader

@@ -9,7 +9,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDER_PATH = ROOT / "dataset_pipeline" / "p050_builder.py"
+BUILDER_PATH = ROOT / "dataset_pipeline" / "p050_event_pipeline.py"
 SPEC = importlib.util.spec_from_file_location("p029_dictionary_schema_builder", BUILDER_PATH)
 BUILDER = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader

@@ -7,7 +7,7 @@ SCRIPT = (
     Path(__file__).resolve().parents[1]
     / "dataset_pipeline"
     / "tools"
-    / "split_csv.py"
+    / "split_event_csvs.py"
 )
 SPEC = importlib.util.spec_from_file_location("split_event_csvs", SCRIPT)
 splitter = importlib.util.module_from_spec(SPEC)

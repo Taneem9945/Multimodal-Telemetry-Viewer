@@ -7,7 +7,7 @@ SCRIPT = (
     Path(__file__).resolve().parents[1]
     / "dataset_pipeline"
     / "tools"
-    / "categories.py"
+    / "sann_category_enrichment.py"
 )
 SPEC = importlib.util.spec_from_file_location("apply_p050_categories", SCRIPT)
 MIGRATION = importlib.util.module_from_spec(SPEC)

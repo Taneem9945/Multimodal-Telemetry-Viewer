@@ -10,7 +10,7 @@ SCRIPT_PATH = (
     Path(__file__).resolve().parents[1]
     / "dataset_pipeline"
     / "tools"
-    / "dictionary_export.py"
+    / "export_dictionary_and_counts.py"
 )
 SPEC = importlib.util.spec_from_file_location("export_data_dictionary", SCRIPT_PATH)
 EXPORTER = importlib.util.module_from_spec(SPEC)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.mixed_data.parsers import normalize_manifest_events
 from src.mixed_data.source_manifest import load_manifest, source_inventory, validate_manifest_files
-from dataset_pipeline.paths import WATCHER_AGENT_ROOT, WATCHER_DATA_ROOT
+from dataset_pipeline.workspace_paths import WATCHER_AGENT_ROOT, WATCHER_DATA_ROOT
 
 
 def _write_manifest(root: Path) -> Path:

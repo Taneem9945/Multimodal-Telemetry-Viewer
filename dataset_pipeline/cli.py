@@ -8,15 +8,15 @@ import sys
 
 
 COMMANDS = {
-    "build-p050": ("dataset_pipeline.p050_builder", "Build or inspect the P050 dataset."),
-    "build-dataset": ("dataset_pipeline.dataset_builder", "Build another dataset using the shared schema."),
-    "split-csv": ("dataset_pipeline.tools.split_csv", "Split canonical event CSVs into row-limited parts."),
-    "export-dictionary": ("dataset_pipeline.tools.dictionary_export", "Validate the dictionary and export column counts."),
-    "align-p003": ("dataset_pipeline.tools.align_p003", "Align P003 exports to the master dictionary."),
-    "apply-p050-categories": ("dataset_pipeline.tools.categories", "Apply SANN categories and availability to P050 exports."),
-    "drop-zeek-duplicates": ("dataset_pipeline.tools.zeek_duplicates", "Remove verified Zeek duplicate columns."),
-    "flatten-sensor-payload": ("dataset_pipeline.tools.sensor_payload", "Flatten supported sensor-packet payload values."),
-    "sync-dictionary": ("dataset_pipeline.tools.dictionary_sync", "Synchronize dictionary entries with supported exports."),
+    "build-p050": ("dataset_pipeline.p050_event_pipeline", "Build or inspect the P050 event dataset."),
+    "build-dataset": ("dataset_pipeline.dataset_normalizer", "Normalize a dataset using the shared schema."),
+    "split-csv": ("dataset_pipeline.tools.split_event_csvs", "Split canonical event CSVs into row-limited parts."),
+    "export-dictionary": ("dataset_pipeline.tools.export_dictionary_and_counts", "Validate the dictionary and export column counts."),
+    "align-p003": ("dataset_pipeline.tools.align_dataset_dictionary", "Align P003 exports to the master dictionary."),
+    "apply-p050-categories": ("dataset_pipeline.tools.sann_category_enrichment", "Apply SANN categories and availability to P050 exports."),
+    "drop-zeek-duplicates": ("dataset_pipeline.tools.remove_zeek_duplicate_fields", "Remove verified Zeek duplicate columns."),
+    "flatten-sensor-payload": ("dataset_pipeline.tools.flatten_sensor_payload", "Flatten supported sensor-packet payload values."),
+    "sync-dictionary": ("dataset_pipeline.tools.sync_dictionary_schema", "Synchronize dictionary entries with supported exports."),
 }
 
 

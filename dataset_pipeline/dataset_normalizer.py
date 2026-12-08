@@ -16,7 +16,7 @@ from typing import Any, Iterable
 
 _MODULE_PATH = Path(__file__).resolve()
 WORKSPACE_ROOT = _MODULE_PATH.parents[1]
-from dataset_pipeline.paths import EXPERIMENT3_ROOT, WATCHER_AGENT_ROOT, WATCHER_DATA_ROOT
+from dataset_pipeline.workspace_paths import EXPERIMENT3_ROOT, WATCHER_AGENT_ROOT, WATCHER_DATA_ROOT
 
 ROOT = WATCHER_AGENT_ROOT
 if str(ROOT) not in sys.path:
@@ -39,7 +39,7 @@ SURICATA_RUNTIME_RE = re.compile(
     r"(?P<level>\w+):\s*(?P<component>[^:]+):\s*(?P<message>.*)$"
 )
 
-from dataset_pipeline import p050_builder as EXPERIMENT3
+from dataset_pipeline import p050_event_pipeline as EXPERIMENT3
 
 from src.mixed_data.events import NormalizedEvent
 from src.mixed_data.parsers import PARSER_REGISTRY

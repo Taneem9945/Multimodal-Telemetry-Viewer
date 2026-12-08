@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 EXPERIMENT3_ROOT = Path(__file__).resolve().parents[1]
-from dataset_pipeline.paths import WATCHER_AGENT_ROOT
+from dataset_pipeline.workspace_paths import WATCHER_AGENT_ROOT
 
 if str(WATCHER_AGENT_ROOT) not in sys.path:
     sys.path.insert(0, str(WATCHER_AGENT_ROOT))

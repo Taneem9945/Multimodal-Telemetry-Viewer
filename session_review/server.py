@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 EXPERIMENT3_ROOT = HERE.parent
 if str(EXPERIMENT3_ROOT) not in sys.path:
     sys.path.insert(0, str(EXPERIMENT3_ROOT))
-from dataset_pipeline.paths import WATCHER_DATA_ROOT
+from dataset_pipeline.workspace_paths import WATCHER_DATA_ROOT
 
 OUTPUT_ROOT = HERE.parent / "outputs"
 DATA_ROOT = WATCHER_DATA_ROOT
