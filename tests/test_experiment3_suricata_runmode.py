@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 BUILDER_PATH = (
     Path(__file__).resolve().parents[1]
-    / "scripts"
-    / "build_experiment3.py"
+    / "dataset_pipeline"
+    / "p050_builder.py"
 )
 
 

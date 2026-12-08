@@ -10,7 +10,7 @@ from src.mixed_data.source_manifest import P025PrototypeManifest, SourceSpec
 
 
 EXPERIMENT3_ROOT = Path(__file__).resolve().parents[1]
-BUILDER_PATH = EXPERIMENT3_ROOT / "scripts" / "build_p025_experiment3.py"
+BUILDER_PATH = EXPERIMENT3_ROOT / "dataset_pipeline" / "dataset_builder.py"
 from dataset_pipeline.paths import WATCHER_DATA_ROOT
 SPEC = importlib.util.spec_from_file_location("p004_shared_builder_tests", BUILDER_PATH)
 BUILDER = importlib.util.module_from_spec(SPEC)

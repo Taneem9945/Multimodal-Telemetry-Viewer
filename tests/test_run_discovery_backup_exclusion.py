@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDER_PATH = ROOT / "scripts" / "build_p025_experiment3.py"
+BUILDER_PATH = ROOT / "dataset_pipeline" / "dataset_builder.py"
 SPEC = importlib.util.spec_from_file_location("backup_exclusion_builder", BUILDER_PATH)
 BUILDER = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader

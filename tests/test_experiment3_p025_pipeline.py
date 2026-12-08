@@ -8,7 +8,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "build_p025_experiment3.py"
+SCRIPT = ROOT / "dataset_pipeline" / "dataset_builder.py"
 SPEC = importlib.util.spec_from_file_location("experiment3_p025_builder", SCRIPT)
 P025 = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader

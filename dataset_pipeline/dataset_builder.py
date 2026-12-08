@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -17,9 +16,6 @@ from typing import Any, Iterable
 
 _MODULE_PATH = Path(__file__).resolve()
 WORKSPACE_ROOT = _MODULE_PATH.parents[1]
-SCRIPTS_DIR = WORKSPACE_ROOT / "scripts"
-if str(SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS_DIR))
 from dataset_pipeline.paths import EXPERIMENT3_ROOT, WATCHER_AGENT_ROOT, WATCHER_DATA_ROOT
 
 ROOT = WATCHER_AGENT_ROOT
@@ -43,13 +39,7 @@ SURICATA_RUNTIME_RE = re.compile(
     r"(?P<level>\w+):\s*(?P<component>[^:]+):\s*(?P<message>.*)$"
 )
 
-_BUILDER_SPEC = importlib.util.spec_from_file_location(
-    "experiment3_p025_compat_builder",
-    SCRIPTS_DIR / "build_experiment3.py",
-)
-EXPERIMENT3 = importlib.util.module_from_spec(_BUILDER_SPEC)
-assert _BUILDER_SPEC and _BUILDER_SPEC.loader
-_BUILDER_SPEC.loader.exec_module(EXPERIMENT3)
+from dataset_pipeline import p050_builder as EXPERIMENT3
 
 from src.mixed_data.events import NormalizedEvent
 from src.mixed_data.parsers import PARSER_REGISTRY

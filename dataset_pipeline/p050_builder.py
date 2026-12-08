@@ -20,9 +20,6 @@ from typing import Any, Iterable
 
 _MODULE_PATH = Path(__file__).resolve()
 WORKSPACE_ROOT = _MODULE_PATH.parents[1]
-SCRIPTS_DIR = WORKSPACE_ROOT / "scripts"
-if str(SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS_DIR))
 from dataset_pipeline.paths import EXPERIMENT3_ROOT, WATCHER_AGENT_ROOT, WATCHER_DATA_ROOT
 from dataset_pipeline.event_stream import (
     event_sort_key,

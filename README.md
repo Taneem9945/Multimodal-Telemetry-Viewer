@@ -5,7 +5,6 @@
 - `dataset_pipeline/` is the single home for dataset creation, export, and maintenance
   commands. Builder and shared modules stay separated by responsibility; `tools/` groups
   CSV/dictionary operations.
-- `scripts/` retains only compatibility launchers for the P050 and generic builders.
 - Run dataset tasks through the unified CLI: `python -m dataset_pipeline --help`.
 - `tests/` contains focused conversion, source-ingestion, export, and CLI tests. Similar
   discovery checks and dataset-specific spelling cases share test modules; distinct

@@ -4,8 +4,8 @@ from pathlib import Path
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
-    / "scripts"
-    / "build_experiment3.py"
+    / "dataset_pipeline"
+    / "p050_builder.py"
 )
 SPEC = importlib.util.spec_from_file_location("experiment3_p050_builder_layout", SCRIPT)
 BUILDER = importlib.util.module_from_spec(SPEC)
