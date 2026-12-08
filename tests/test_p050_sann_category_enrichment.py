@@ -4,7 +4,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from dataset_pipeline import sann_inference as SANN
+from dataset_pipeline import heuristic_inference as SANN
 
 
 def test_sann_command_rule_assigns_phase_tactic_and_technique():

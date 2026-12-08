@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dataset_pipeline import event_builder as builder
-from dataset_pipeline.sann_inference import enrich_csv_row
+from dataset_pipeline.heuristic_inference import enrich_csv_row
 
 
 def _part_path(directory: Path, participant: str, part_number: int) -> Path:

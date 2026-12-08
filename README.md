@@ -269,7 +269,7 @@ inference; each sensor's distinct event type, timestamp, provenance, and evidenc
 in their separate source-prefixed columns. The implementation is based on SANN's
 [`mythos` ingestion rules](https://github.com/vidzza/SANN/blob/mythos/ingest_v2.py)
 and [shared analysis mappings](https://github.com/vidzza/SANN/blob/mythos/analysis/common.py);
-see `dataset_pipeline/sann_inference.py` and the generated data dictionary for the current rule
+see `dataset_pipeline/heuristic_inference.py` and the generated data dictionary for the current rule
 categories and value meanings.
 
 Historical Zeek capture-loss and internal telemetry cannot be reconstructed from PCAP;

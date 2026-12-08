@@ -47,7 +47,7 @@ DATASET_OUTPUT_ROOT = OUTPUT_ROOT / "P050"
 CSV_SCHEMA_PATH = EXPERIMENT3_ROOT / "schemas" / "p050_event_csv_schema.json"
 CSV_SCHEMA_VERSION = 23
 FAMILY_AVAILABILITY_VALUES = {"absent": 0, "present": 1, "generated": 2}
-from dataset_pipeline.sann_inference import availability_code, enrich_csv_row
+from dataset_pipeline.heuristic_inference import availability_code, enrich_csv_row
 from src.mixed_data.source_manifest import open_source_text
 SURICATA_FEATURE_PREFIX = "feature_suricata_event_"
 ZEEK_FEATURE_PREFIX = "feature_zeek_"
