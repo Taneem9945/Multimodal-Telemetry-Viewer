@@ -39,7 +39,7 @@ SURICATA_RUNTIME_RE = re.compile(
     r"(?P<level>\w+):\s*(?P<component>[^:]+):\s*(?P<message>.*)$"
 )
 
-from dataset_pipeline import p050_event_pipeline as EXPERIMENT3
+from dataset_pipeline import event_builder as EXPERIMENT3
 
 from src.mixed_data.events import NormalizedEvent
 from src.mixed_data.parsers import PARSER_REGISTRY

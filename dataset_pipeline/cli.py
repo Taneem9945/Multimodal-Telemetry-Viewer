@@ -8,8 +8,7 @@ import sys
 
 
 COMMANDS = {
-    "build-p050": ("dataset_pipeline.p050_event_pipeline", "Build or inspect the P050 event dataset."),
-    "build-dataset": ("dataset_pipeline.dataset_normalizer", "Normalize a dataset using the shared schema."),
+    "build": (None, "Build a normalized dataset; --dataset-name selects its processing profile."),
     "split-csv": ("dataset_pipeline.tools.split_event_csvs", "Split canonical event CSVs into row-limited parts."),
     "export-dictionary": ("dataset_pipeline.tools.export_dictionary_and_counts", "Validate the dictionary and export column counts."),
     "align-p003": ("dataset_pipeline.tools.align_dataset_dictionary", "Align P003 exports to the master dictionary."),
@@ -41,7 +40,33 @@ def main(argv: list[str] | None = None) -> int:
     if command not in COMMANDS:
         build_parser().error(f"unknown command: {command}")
 
-    module_name, _ = COMMANDS[command]
+    if command == "build":
+        dataset_name = "P050"
+        for index, argument in enumerate(command_args):
+            if argument == "--dataset-name" and index + 1 < len(command_args):
+                dataset_name = command_args[index + 1]
+                break
+            if argument.startswith("--dataset-name="):
+                dataset_name = argument.split("=", 1)[1]
+                break
+        dataset_name = dataset_name.upper()
+        p050_only = {
+            "--export-csv-only", "--refresh-csv-schema", "--repair-saved-suricata-timestamps",
+            "--repair-saved-event-integrity", "--update-et-open", "--compare-p025-suricata",
+        }
+        if dataset_name != "P050" and p050_only.intersection(command_args):
+            build_parser().error("P050 extraction and repair options require --dataset-name P050")
+        if dataset_name == "P050":
+            module_name = "dataset_pipeline.event_builder"
+            command_args = [
+                arg for index, arg in enumerate(command_args)
+                if arg != "--dataset-name" and not (index > 0 and command_args[index - 1] == "--dataset-name")
+                and not arg.startswith("--dataset-name=")
+            ]
+        else:
+            module_name = "dataset_pipeline.dataset_normalizer"
+    else:
+        module_name, _ = COMMANDS[command]
     module = importlib.import_module(module_name)
     old_argv = sys.argv
     sys.argv = [f"python -m dataset_pipeline {command}", *command_args]

@@ -13,7 +13,7 @@
   use them for temporary files or test fixtures.
 - `session_review/` remains a standalone review app with its own tests and runtime cache.
 
-The unified CLI subcommands are `build-p050`, `build-dataset`, `split-csv`,
+The unified CLI subcommands are `build`, `split-csv`,
 `export-dictionary`, `align-p003`, `apply-p050-categories`, `drop-zeek-duplicates`,
 `flatten-sensor-payload`, and `sync-dictionary`. Run each with `--help` before using
 an output-changing operation.
@@ -26,8 +26,8 @@ $pytestTemp = Join-Path $env:TEMP ("experiment3-pytest-" + [guid]::NewGuid().ToS
 python -m pytest -q --basetemp $pytestTemp
 ```
 
-The P050 and generic builder implementations live under `dataset_pipeline/`. The legacy
-builder launchers remain available while the unified CLI is the preferred interface. The
+Dataset normalization lives under `dataset_pipeline/` behind one `build` command. The
+selected dataset name chooses the appropriate processing profile. The
 P050 builder accepts its current schema plus legacy versions 21 and 22. Versions 1 through 20 are no
 longer migrated in place; rebuild those schemas from source data if they are encountered.
 
@@ -49,7 +49,7 @@ output folder. For example, to process canonical P003 participant runs (excludin
 `.orig` snapshots) into `outputs/P003`, run it from WSL:
 
 ```powershell
-wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build-dataset --dataset-name P003 --data-root "/mnt/d/Apps/Experiment 3 Data Raw/P003_COMPLETE/P003" --output-root "/mnt/d/Apps/Experiment 3 Data Cleaned/outputs/P003" --summary
+wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build --dataset-name P003 --data-root "/mnt/d/Apps/Experiment 3 Data Raw/P003_COMPLETE/P003" --output-root "/mnt/d/Apps/Experiment 3 Data Cleaned/outputs/P003" --summary
 ```
 
 The output includes separate participant/scenario/run CSV files, a shared schema,
@@ -137,16 +137,16 @@ root in PowerShell, prepare/update the default ET Open rules once (this explicit
 contacts the rules feed):
 
 ```powershell
-wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build-p050 --update-et-open
-wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build-p050 --compare-p025-suricata
-wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build-p050 --summary
+wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build --update-et-open
+wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build --compare-p025-suricata
+wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build --summary
 ```
 
 If an already-built output contains Suricata flow-summary records with a zero-valued
 top-level timestamp, repair the saved outputs without rerunning Zeek or Suricata:
 
 ```powershell
-wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build-p050 --repair-saved-suricata-timestamps --summary
+wsl -d Ubuntu --cd "/mnt/d/Apps/Experiment 3 Data Cleaned" -- python3 -m dataset_pipeline build --repair-saved-suricata-timestamps --summary
 ```
 
 This repairs only normalized timestamps for Suricata `flow` records whose timestamp is
@@ -158,7 +158,7 @@ To rebuild only the two participant CSVs from the saved JSONL files, without rer
 PCAP tools or changing event JSONL, inventory, or extraction status:
 
 ```powershell
-python -m dataset_pipeline build-p050 --export-csv-only --summary
+python -m dataset_pipeline build --export-csv-only --summary
 ```
 
 `suricata-update` uses ET Open as the default rule source. The original P025 rules file

@@ -10,7 +10,7 @@ from src.mixed_data.source_manifest import P025PrototypeManifest, SourceSpec, it
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDER_PATH = ROOT / "dataset_pipeline" / "p050_event_pipeline.py"
+BUILDER_PATH = ROOT / "dataset_pipeline" / "event_builder.py"
 SPEC = importlib.util.spec_from_file_location("gzip_experiment3_builder", BUILDER_PATH)
 BUILDER = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
